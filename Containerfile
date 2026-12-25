@@ -44,20 +44,20 @@ RUN GOTOOLCHAIN=local GOBIN=/usr/local/bin \
     github.com/betterleaks/betterleaks@v1.10.1
 
 # Development user
-RUN groupadd -g 10001 aiworker && \
-    useradd -m -d /var/lib/aiworker -u 10001 -g 10001 -s /usr/bin/zsh aiworker && \
+RUN groupadd -g 10001 ai-sandbox && \
+    useradd -m -d /var/lib/ai-sandbox -u 10001 -g 10001 -s /usr/bin/zsh ai-sandbox && \
     mkdir -p /workspace /exchange/inbox /exchange/outbox && \
-    chown -R aiworker:aiworker /workspace /exchange
+    chown -R ai-sandbox:ai-sandbox /workspace /exchange
 
-ENV HOME=/var/lib/aiworker
+ENV HOME=/var/lib/ai-sandbox
 ENV SHELL=/usr/bin/zsh
 ENV GOPATH=${HOME}/go
 ENV PATH=${HOME}/.local/bin:${GOPATH}/bin:/usr/local/go/bin:$PATH
 
-COPY config/.zshrc config/.tmux.conf scripts/entrypoint.sh /usr/local/share/ai-linux/
-COPY config/codex.toml /usr/local/share/ai-linux/.codex/config.toml
+COPY config/.zshrc config/.tmux.conf scripts/entrypoint.sh /usr/local/share/ai-sandbox/
+COPY config/codex.toml /usr/local/share/ai-sandbox/.codex/config.toml
 
-USER aiworker
+USER ai-sandbox
 WORKDIR /workspace
-ENTRYPOINT ["/bin/sh", "/usr/local/share/ai-linux/entrypoint.sh"]
+ENTRYPOINT ["/bin/sh", "/usr/local/share/ai-sandbox/entrypoint.sh"]
 CMD ["/usr/bin/zsh"]

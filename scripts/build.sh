@@ -3,4 +3,4 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-podman build -t ai-linux:0.1 .
+podman build -t ai-sandbox:0.1 .
