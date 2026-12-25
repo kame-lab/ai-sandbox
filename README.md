@@ -13,7 +13,7 @@ cd ai-sandbox
 
 [構築・運用手順書](docs/ai-sandbox-setup-guide.html) を手元のブラウザーで開いてください。WSL ではリポジトリのディレクトリで `explorer.exe docs` を実行し、HTML ファイルをダブルクリックすると開けます。
 
-1. Ubuntu に Podman を導入し、一般ユーザーで `./scripts/build.sh` を実行します。
+1. Ubuntu に Podman と catatonit を導入し、一般ユーザーで `./scripts/build.sh` を実行します。
 2. 手順書の第 4 章に従い、権限と期限を限定した GitHub トークンを Podman Secret の `ai-sandbox-github-token` に登録します。初回起動に必要です。
 3. `./scripts/start.sh` で起動し、`./scripts/shell.sh` で入ります。
 4. コンテナ内の `/workspace` に作業対象をクローンします。対象ディレクトリで `codex login --device-auth` を実行し、認証後に `codex` を起動します。
@@ -24,3 +24,9 @@ cd ai-sandbox
 - ソースコードは `ai-sandbox-workspace`、認証情報や設定は `ai-sandbox-home` に残ります。ホストからの資料は `exchange/inbox/`、成果物は `exchange/outbox/` に置きます。
 - コンテナ内からネットワークに接続でき、プログラムはトークンも読めます。信頼できるコードだけを扱い、認証情報やログを公開しないでください。
 - 作業を保存してシェルを抜けたら、ホストで `./scripts/stop.sh` を実行します。イメージを更新したときは `./scripts/build.sh && ./scripts/start.sh --recreate` でコンテナを作り直します。
+
+## コンテナを作り直した後の確認
+
+起動時に、リンク先が消えた Codex のソケットを `.stale` 付きの名前に移します。コンテナ内で `codex` を起動し、会話できることを確認してください。起動に失敗したら、[Codex の復旧手順](docs/ai-sandbox-setup-guide.html#daemon)を参照してください。
+
+初期設定とソケットの処理は、ホストで `bash tests/entrypoint.sh` を実行すると一時ディレクトリで検証できます。

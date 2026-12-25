@@ -104,7 +104,7 @@ dialog::backdrop{background:rgba(0,0,0,.38)}.search-head{display:flex;gap:8px;al
 <p>対象の Ubuntu の VERSION が 2 であることを確認し、Ubuntu の端末を開きます。以下は Ubuntu 24.04 を想定しています。</p>
 <h3 id="install">一般ユーザーで Podman を使う<a class="anchor" href="#install" aria-label="この見出しへのリンク">#</a></h3>
 <div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>sudo apt update
-sudo apt install -y podman uidmap slirp4netns fuse-overlayfs git
+sudo apt install -y podman catatonit uidmap slirp4netns fuse-overlayfs git
 podman --version
 podman info --format '{{.Host.Security.Rootless}}'
 grep "^$(id -un):" /etc/subuid /etc/subgid
@@ -223,6 +223,18 @@ codex</code></pre></div>
 <h2 id="troubleshoot">8. 困ったときは<a class="anchor" href="#troubleshoot" aria-label="この見出しへのリンク">#</a></h2>
 <h3 id="faq">起動できない・設定が変わらない<a class="anchor" href="#faq" aria-label="この見出しへのリンク">#</a></h3>
 <ul><li>Secret が見つからないときは、起動するユーザーで <code>podman secret ls</code> を確認します。sudo で登録すると別の保管場所に入ります。</li><li>起動直後に終了する場合は <code>podman logs ai-sandbox</code> を手元で確認します。ログをそのまま公開しないでください。</li><li>ツールが古い場合は<a href="#image-test">イメージ単体の確認</a>を行い、コンテナを再作成したか確認します。既存の設定ファイルは再作成後も残ります。</li></ul>
+<h3 id="shutdown">停止時に SIGKILL の警告が出る<a class="anchor" href="#shutdown" aria-label="この見出しへのリンク">#</a></h3>
+<p>Podman は停止要求に応答がないと、待ち時間の後にコンテナを強制終了します。新しい start.sh は <code>--init</code> で catatonit を PID 1 として起動し、停止シグナルを <code>sleep infinity</code> に転送します。作業中のプロセスは終了するので、停止前にファイルを保存してください。</p>
+<p>既存のコンテナには、<a href="#rebuild">再ビルドと再作成</a>の後に変更が反映されます。旧コンテナを停止する際には再度警告が出ることがあります。再作成後にホストで次を実行し、この環境で確認した PID 1 の名前 <code>podman-init</code> が表示されるか確認します。</p>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>podman exec ai-sandbox cat /proc/1/comm</code></pre></div>
+<h3 id="daemon">再作成やホーム移行後に Codex が起動しない<a class="anchor" href="#daemon" aria-label="この見出しへのリンク">#</a></h3>
+<p><code>File exists (os error 17)</code> と <code>app-server-control.sock</code> が表示される場合、ホームに残ったリンクが、再作成で消えた一時ファイルを指している可能性があります。起動スクリプトは <code>app-server-control.sock</code> と <code>daemon-updater.sock</code> のうち、<code>/tmp/codex-daemon-10001/</code> 以下を指すリンク切れだけを同じディレクトリに退避します。末尾に <code>.stale</code> が付き、以前の退避分には番号が付きます。</p>
+<p>一時的に作業を続けるには、コンテナ内で <code>codex --no-daemon</code> を使います。通常起動に戻すには、作業を保存して<a href="#rebuild">更新したイメージで再作成</a>し、コンテナに入り直します。</p>
+<p>ホームの移行後に <code>daemon executable not found</code> が出る場合だけ、コンテナ内で次を実行します。表示されたコピー先が新しいホーム内であることを確認して承認してください。デーモンは CLI と同じバージョンに固定されます。通常の更新に戻すコマンドは <code>codex app-server daemon update</code> です。</p>
+<div class="code-block"><span class="code-lang">コンテナ · zsh</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>codex app-server daemon update --from-cli</code></pre></div>
+<p>デーモンを起動し、version の結果が <code>running</code> になったら <code>codex</code> で会話できることを確認します。</p>
+<div class="code-block"><span class="code-lang">コンテナ · zsh</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>codex app-server daemon start
+codex app-server daemon version</code></pre></div>
 <h3 id="clipboard">Windows にコピーできない<a class="anchor" href="#clipboard" aria-label="この見出しへのリンク">#</a></h3>
 <p>ホストの tmux を使っている場合は、ホスト側で次の設定を確認します。コンテナの tmux にはすでに <code>set-clipboard on</code> を設定しています。</p>
 <div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>tmux show -s set-clipboard
