@@ -10,23 +10,13 @@ WSL 2 上の Ubuntu で、ホストのホームや SSH 鍵を直接共有せず�
 
 旧版を使用中の場合は別のディレクトリに取得してください。以前のコード、設定、認証情報は自動で移行されません。同じ Podman ユーザーで同名のコンテナやボリュームがある場合、取得先を変えても再利用されます。
 
-## 始め方
+## 構築・運用手順書
 
-WSL の Ubuntu で Git を使って取得します。取得済みの場合は、そのディレクトリで手順書を開いてください。
-
-```sh
-mkdir -p ~/work && cd ~/work &&
-git clone https://github.com/kame-lab/ai-sandbox.git &&
-cd ai-sandbox
-```
-
-`explorer.exe docs` を実行し、[ai-sandbox-setup-guide.html](docs/ai-sandbox-setup-guide.html) をダブルクリックします。手順書はブラウザーだけで読めます。
-
-## 手順書の読み方
+初めて使う方は、[構築・運用手順書](docs/ai-sandbox-setup-guide.md)を第1章から順に進めてください。ai-sandbox の取得方法は[第3章](docs/ai-sandbox-setup-guide.md#project-dir)で説明します。
 
 | やりたいこと | 開く章 |
 | --- | --- |
-| 初めて環境を構築し、Codex に依頼する | [第1章から第6章](docs/ai-sandbox-setup-guide.html#overview)（第3章の取得は省略） |
-| 作業を再開する、資料を渡す、停止する | [第7章 日常の使い方](docs/ai-sandbox-setup-guide.html#daily) |
-| イメージや GitHub トークンを更新する | [第8章 更新とメンテナンス](docs/ai-sandbox-setup-guide.html#maintenance) |
-| 起動や認証の問題を解決する | [第9章 困ったとき](docs/ai-sandbox-setup-guide.html#troubleshoot) |
+| 初めて環境を構築し、Codex に依頼する | [第1章から第6章](docs/ai-sandbox-setup-guide.md#overview) |
+| 作業を再開する、資料を渡す、停止する | [第7章 日常の使い方](docs/ai-sandbox-setup-guide.md#daily) |
+| イメージや GitHub トークンを更新する | [第8章 更新とメンテナンス](docs/ai-sandbox-setup-guide.md#maintenance) |
+| 起動や認証の問題を解決する | [第9章 困ったとき](docs/ai-sandbox-setup-guide.md#troubleshoot) |
