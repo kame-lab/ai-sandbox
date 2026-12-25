@@ -26,6 +26,7 @@ if podman container exists "$CONTAINER"; then
 fi
 
 podman run -dit \
+    --init \
     --name "$CONTAINER" \
     --hostname ai-sandbox \
     --userns=keep-id:uid=10001,gid=10001 \
