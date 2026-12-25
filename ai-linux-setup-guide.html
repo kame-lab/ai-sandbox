@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ai-sandbox 構築・運用手順書</title>
+<style>
+:root {
+  color-scheme: light;
+  --vp-c-bg:#fff; --vp-c-bg-alt:#f6f6f7; --vp-c-bg-soft:#f6f6f7;
+  --vp-c-text-1:#3c3c43; --vp-c-text-2:#67676c; --vp-c-text-3:#8e8e93;
+  --vp-c-divider:#e2e2e3; --vp-c-brand-1:#3451b2; --vp-c-brand-2:#3a5ccc;
+  --vp-c-brand-soft:rgba(100,108,255,.12); --vp-note:#e9eefc;
+  --vp-c-green:#18794e; --vp-c-yellow:#915d13; --vp-c-red:#b54708;
+  --vp-nav-height:64px; --vp-sidebar-width:272px; --vp-outline-width:240px;
+  --vp-font-family-base:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP","Yu Gothic UI",Meiryo,Arial,sans-serif;
+  --vp-font-family-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+}
+html.dark {
+  color-scheme:dark;
+  --vp-c-bg:#1b1b1f; --vp-c-bg-alt:#161618; --vp-c-bg-soft:#202127;
+  --vp-c-text-1:#dfdfe1; --vp-c-text-2:#a9a9b0; --vp-c-text-3:#79797f;
+  --vp-c-divider:#34343a; --vp-c-brand-1:#a8b1ff; --vp-c-brand-2:#c4caff;
+  --vp-c-brand-soft:rgba(100,108,255,.18); --vp-note:#252a3d;
+  --vp-c-green:#72cf9d; --vp-c-yellow:#e8be72; --vp-c-red:#f5bd8e;
+}
+*{box-sizing:border-box} html{scroll-padding-top:88px} body{margin:0;background:var(--vp-c-bg);color:var(--vp-c-text-1);font-family:var(--vp-font-family-base);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--vp-c-brand-1);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--vp-c-brand-1);outline-offset:3px}
+header{height:var(--vp-nav-height);position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:10px;background:var(--vp-c-bg);border-bottom:1px solid var(--vp-c-divider);padding:0 24px}
+.brand{font-size:16px;font-weight:650;color:var(--vp-c-text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brand:hover{text-decoration:none;color:var(--vp-c-brand-1)}
+.actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+.nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:6px;background:transparent;height:34px;padding:0 9px;font-size:13px;white-space:nowrap}
+.nav-btn:hover,.nav-btn[aria-pressed=true]{background:var(--vp-c-bg-soft);border-color:var(--vp-c-divider)}
+.nav-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.search-btn{background:var(--vp-c-bg-soft);border-color:var(--vp-c-divider);padding-inline:10px}
+kbd{border:1px solid var(--vp-c-divider);border-radius:4px;padding:0 4px;color:var(--vp-c-text-2);font-size:11px;font-family:inherit}
+.skip{position:fixed;left:12px;top:-80px;padding:8px 12px;background:var(--vp-c-bg);border:1px solid var(--vp-c-brand-1);z-index:50}.skip:focus{top:8px}
+.left{position:fixed;top:64px;bottom:0;width:var(--vp-sidebar-width);left:0;overflow:auto;background:var(--vp-c-bg-alt);border-right:1px solid var(--vp-c-divider);padding:26px 22px 40px 28px;z-index:11}
+.left .nav-label,.right .nav-label{font-size:13px;font-weight:650;color:var(--vp-c-text-1);margin:0 0 12px}
+.left a{display:block;padding:6px 9px 6px 12px;color:var(--vp-c-text-2);font-size:14px;line-height:1.55;border-radius:5px;margin:2px 0}
+.left a:hover,.left a.active{color:var(--vp-c-brand-1);background:var(--vp-c-brand-soft);text-decoration:none;font-weight:600}
+.right{position:fixed;right:0;top:64px;bottom:0;width:var(--vp-outline-width);overflow:auto;padding:40px 20px 40px 14px;z-index:10;background:var(--vp-c-bg)}
+.right nav{border-left:1px solid var(--vp-c-divider);padding-left:16px}
+.right a{display:block;font-size:13px;color:var(--vp-c-text-2);line-height:1.55;padding:5px 0;overflow-wrap:anywhere}.right a:hover,.right a.active{color:var(--vp-c-brand-1);font-weight:600;text-decoration:none}
+.main-shell{margin-left:var(--vp-sidebar-width);margin-right:var(--vp-outline-width);padding:111px 36px 72px;min-width:0}
+main{width:100%;max-width:688px;margin:0 auto}
+body.no-left .left,body.no-right .right{display:none} body.no-left .main-shell{margin-left:0}body.no-right .main-shell{margin-right:0}
+body.no-left main,body.no-right main{max-width:850px}body.no-left.no-right main{max-width:1100px}
+h1,h2,h3{letter-spacing:-.015em;color:var(--vp-c-text-1);line-height:1.4;position:relative;overflow-wrap:anywhere}
+h1{font-size:34px;line-height:1.3;margin:0 0 16px;font-weight:650}h2{font-size:24px;line-height:1.45;font-weight:650;margin:48px 0 16px;border-top:1px solid var(--vp-c-divider);padding-top:25px}h3{font-size:19px;font-weight:650;margin:28px 0 12px}
+h2,h3{scroll-margin-top:12px}.anchor{font-size:.82em;opacity:0;margin-left:8px;color:var(--vp-c-brand-1)}h2:hover .anchor,h3:hover .anchor,.anchor:focus{opacity:1}
+p{margin:0 0 15px}ul{padding-left:1.4em;margin:14px 0 18px}li+li{margin-top:7px}strong{font-weight:650}
+.meta{font-size:13px;color:var(--vp-c-text-2);margin:0 0 22px}.lead{font-size:16px;color:var(--vp-c-text-2);margin:0 0 15px}
+code{font-family:var(--vp-font-family-mono);font-size:.88em;color:var(--vp-c-brand-1);background:var(--vp-c-bg-soft);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code-block{margin:18px 0;position:relative;border-radius:8px;background:var(--vp-c-bg-soft);overflow:hidden}
+.code-block pre{margin:0;padding:35px 18px 18px;overflow:auto;font-size:13px;line-height:1.65;tab-size:4}
+.code-block code{font-family:var(--vp-font-family-mono);font-size:inherit;line-height:inherit;display:block;padding:0;background:none;color:var(--vp-c-text-1);overflow-wrap:normal;white-space:pre}
+.code-lang{position:absolute;left:14px;top:8px;font-size:11px;font-family:var(--vp-font-family-mono);color:var(--vp-c-text-2);pointer-events:none}
+.copy{background:var(--vp-c-bg);border:1px solid var(--vp-c-divider);color:var(--vp-c-text-2);font-size:11px;border-radius:5px;padding:2px 8px;position:absolute;right:7px;top:6px}
+.copy:hover{color:var(--vp-c-brand-1);border-color:var(--vp-c-brand-1)}
+.table-wrap{overflow-x:auto;margin:16px 0 22px}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}th,td{border:1px solid var(--vp-c-divider);padding:9px 11px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{font-size:13px;font-weight:650;background:var(--vp-c-bg-soft)}td:first-child{min-width:105px}tbody tr:nth-child(even){background:var(--vp-c-bg-alt)}
+.note{font-size:14px;border:1px solid var(--vp-c-divider);background:var(--vp-c-bg-soft);border-radius:8px;padding:14px 17px;margin:18px 0;line-height:1.7}.note p{margin:5px 0 0}.note.tip,.note.info{border-color:var(--vp-c-brand-soft);background:var(--vp-note)}.note.tip strong,.note.info strong{color:var(--vp-c-brand-1)}.note.warning{border-left:4px solid var(--vp-c-yellow)}.note.warning strong{color:var(--vp-c-yellow)}
+.status{font-weight:650;white-space:nowrap}.status.ok{color:var(--vp-c-green)}.status.pending{color:var(--vp-c-yellow)}
+footer.docfooter{border-top:1px solid var(--vp-c-divider);margin-top:44px;padding-top:18px;font-size:13px;color:var(--vp-c-text-2)}
+dialog{width:min(620px,calc(100% - 28px));max-height:min(80vh,650px);background:var(--vp-c-bg);color:var(--vp-c-text-1);border:1px solid var(--vp-c-divider);border-radius:12px;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.38)}.search-head{display:flex;gap:8px;align-items:center;padding:14px;border-bottom:1px solid var(--vp-c-divider)}.search-head input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--vp-c-divider);border-radius:6px;background:var(--vp-c-bg-soft);color:var(--vp-c-text-1);font:inherit}.search-close{border:0;background:transparent;font-size:23px;line-height:1;padding:8px}.search-description{color:var(--vp-c-text-2);font-size:13px;margin:10px 16px 0}.search-results{padding:10px 14px 16px;overflow:auto;max-height:55vh}.result{display:block;color:var(--vp-c-text-1);border:1px solid var(--vp-c-divider);border-radius:6px;padding:10px 12px;margin:6px 0;width:100%;background:var(--vp-c-bg);text-align:left}.result:hover,.result:focus{border-color:var(--vp-c-brand-1);color:var(--vp-c-brand-1);background:var(--vp-c-bg-soft);text-decoration:none}.result small{display:block;color:var(--vp-c-text-2);font-size:12px;line-height:1.6;margin-top:4px;overflow-wrap:anywhere}.search-empty{font-size:14px;color:var(--vp-c-text-2);padding:12px}
+@media(max-width:1150px){.main-shell{padding-inline:25px}.right{width:208px}body:not(.no-right) .main-shell{margin-right:208px}.left{width:245px;padding-inline:18px}body:not(.no-left) .main-shell{margin-left:245px}}
+@media(max-width:900px){header{padding-inline:12px;gap:4px}.actions{gap:2px}.nav-btn{padding:0 6px}.nav-btn .button-text,kbd{display:none}.brand{font-size:14px}.main-shell,body:not(.no-left) .main-shell,body:not(.no-right) .main-shell{margin:0;padding:96px 18px 60px}.left,.right{width:min(300px,85vw);box-shadow:0 0 24px rgba(0,0,0,.09);border:1px solid var(--vp-c-divider)}.right{width:min(260px,85vw);padding-top:24px}h1{font-size:29px}h2{font-size:22px}h3{font-size:18px}main{max-width:688px}}
+@media(max-width:480px){header{padding-inline:8px}.nav-btn{padding-inline:5px}.nav-btn svg{width:16px;height:16px}.actions{gap:1px}h1{font-size:27px}th,td{padding:8px}.main-shell{padding-inline:15px!important}}
+@media print{
+  :root,html.dark{color-scheme:light;--vp-c-bg:#fff;--vp-c-bg-alt:#fff;--vp-c-bg-soft:#f1f1f2;--vp-c-text-1:#222;--vp-c-text-2:#444;--vp-c-divider:#bbb;--vp-c-brand-1:#244798;--vp-note:#f4f6fc;--vp-c-green:#086f39;--vp-c-yellow:#805400}
+  @page{size:A4;margin:16mm}
+  header,.left,.right,.skip,dialog,.copy,.anchor{display:none!important}
+  .main-shell,body:not(.no-left) .main-shell,body:not(.no-right) .main-shell{margin:0!important;padding:0!important}
+  main{max-width:none!important}
+  body{font-size:10.2pt;line-height:1.55}h1{font-size:22pt}h2{font-size:16pt;margin-top:20px;padding-top:12px}h3{font-size:13pt;margin-top:16px}h2,h3{break-after:avoid}p,li{orphans:3;widows:3}
+  .code-block{overflow:visible;border:1px solid #ccc;background:#f5f5f5}.code-block pre{overflow:visible;white-space:pre-wrap;padding:25px 10px 10px;font-size:9pt}.code-block pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}table{font-size:9pt}tr{break-inside:avoid}thead{display:table-header-group}.note{break-inside:avoid}.code-block .code-lang{font-size:8pt}
+  a{color:#244798} footer.docfooter{break-inside:avoid}
+}
+</style></head><body>
+<a class="skip" href="#top">本文にスキップ</a>
+<header><a class="brand" href="#top">ai-sandbox</a><div class="actions">
+<button class="nav-btn search-btn" type="button" id="search-open" title="ページ内検索 (Ctrl+K)" aria-label="ページ内検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="button-text">検索</span><kbd>Ctrl K</kbd></button><button type="button" class="nav-btn" id="left-toggle" title="左メニューの開閉" aria-label="左メニューの開閉" aria-controls="sidebar" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><button type="button" class="nav-btn" id="right-toggle" title="右目次の開閉" aria-label="右目次の開閉" aria-controls="outline-panel" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button><button type="button" class="nav-btn" id="present-toggle" title="発表モード" aria-label="発表モード" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M9 21l3-4 3 4M7 21h10"/></svg><span class=button-text>発表</span></button><button type="button" class="nav-btn" id="theme-toggle" title="テーマ切り替え" aria-label="テーマ切り替え" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" class="nav-btn" id="print" title="印刷・PDF 保存" aria-label="印刷・PDF 保存" ><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg><span class=button-text>印刷</span></button></div></header>
+<aside class="left" id="sidebar"><nav id="chapters" aria-label="章一覧"><p class="nav-label">構築・運用手順</p><a href="#overview">1. はじめに</a><a href="#podman">2. Podman の導入</a><a href="#files">3. 取得とビルド</a><a href="#github">4. 起動前の GitHub 認証</a><a href="#scripts">5. 初回起動と保存先</a><a href="#codex">6. リポジトリと Codex</a><a href="#daily">7. 日常の操作と更新</a><a href="#troubleshoot">8. 困ったときは</a></nav></aside>
+<aside class="right" id="outline-panel"><p class="nav-label">On this page</p><nav id="outline" aria-label="この章の目次"></nav></aside>
+<div class="main-shell"><main id="top" class="vp-doc" tabindex="-1">
+<h1>ai-sandbox 構築・運用手順書</h1>
+<p class="meta">2026-12-25 更新 · WSL 2 / Rootless Podman</p>
+<p class="lead">Codex 用の Linux 環境を作り、ホストとファイルを受け渡す方法を説明します。</p>
+<section id="sec-overview">
+<h2 id="overview">1. はじめに<a class="anchor" href="#overview" aria-label="この見出しへのリンク">#</a></h2>
+<p>Windows 上の WSL 2 で Codex CLI を使う人向けの手順です。初回は第 6 章まで順に進めてください。次回からは<a href="#daily">日常の操作</a>を参照してください。</p>
+<h3 id="policy">まず覚えること<a class="anchor" href="#policy" aria-label="この見出しへのリンク">#</a></h3>
+<ol><li>ホストでは一般ユーザーで Podman を実行します。</li><li>コードはコンテナ内の <code>/workspace</code> に置きます。</li><li>ホストとの受け渡しには <code>exchange</code> を使います。認証情報は入れないでください。</li></ol>
+<h3 id="architecture">どこまで分離できるか<a class="anchor" href="#architecture" aria-label="この見出しへのリンク">#</a></h3>
+<p>ホストのホームや SSH 鍵を直接共有せず、専用ユーザー <code>aiworker</code> で作業します。起動時に Linux の追加権限をすべて外し、権限昇格を防ぐ設定を指定します。ホストのプロキシ環境変数は自動で引き継ぎません。</p>
+<aside class="note warning"><strong>外部への通信は可能です</strong><p>コンテナ内のプログラムは GitHub トークンや Codex の認証ファイルを読み取れます。信頼できるコードだけを実行し、成果物はホストで開く前に確認してください。</p></aside>
+</section>
+<section id="sec-podman">
+<h2 id="podman">2. Podman の導入<a class="anchor" href="#podman" aria-label="この見出しへのリンク">#</a></h2>
+<h3 id="wsl-version">WSL 2 を確認する<a class="anchor" href="#wsl-version" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">Windows · PowerShell</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>wsl -l -v</code></pre></div>
+<p>対象の Ubuntu の VERSION が 2 であることを確認し、Ubuntu の端末を開きます。以下は Ubuntu 24.04 を想定しています。</p>
+<h3 id="install">一般ユーザーで Podman を使う<a class="anchor" href="#install" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>sudo apt update
+sudo apt install -y podman uidmap slirp4netns fuse-overlayfs git
+podman --version
+podman info --format '{{.Host.Security.Rootless}}'
+grep "^$(id -un):" /etc/subuid /etc/subgid
+podman run --rm docker.io/library/ubuntu:24.04 id</code></pre></div>
+<p>Rootless は一般ユーザーの権限でコンテナを動かす方式です。上の確認で <code>true</code> と両ファイルの割り当てが表示されることを確かめます。最後のコマンドが表示する UID はコンテナ内の値です。</p>
+</section>
+<section id="sec-files">
+<h2 id="files">3. 取得とビルド<a class="anchor" href="#files" aria-label="この見出しへのリンク">#</a></h2>
+<h3 id="project-dir">リポジトリを取得する<a class="anchor" href="#project-dir" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>mkdir -p ~/work
+cd ~/work
+git clone https://github.com/kame-lab/ai-sandbox.git
+cd ai-sandbox
+./scripts/build.sh</code></pre></div>
+<p>以降、ホストのコマンドはこのディレクトリで実行します。リポジトリ名は <code>ai-sandbox</code> です。既存環境との互換性を保つため、イメージ名は <code>localhost/ai-linux:0.1</code>、コンテナ名は <code>ai-linux</code> です。</p>
+<h3 id="containerfile">イメージの構成<a class="anchor" href="#containerfile" aria-label="この見出しへのリンク">#</a></h3>
+<p><a href="Containerfile">Containerfile</a> は Ubuntu 24.04 に Go 1.27.4、Node.js 24 と npm、Python 3、Git、Neovim、zsh、tmux、less、Betterleaks v1.10.1 などを導入します。Go は <code>GOTOOLCHAIN=local</code> で動きます。Node.js のパッチ版と Codex CLI のバージョンはビルド時に変わることがあります。</p>
+<h3 id="image-test">認証前にツールを確認する<a class="anchor" href="#image-test" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>podman run --rm --network=none localhost/ai-linux:0.1 sh -ec '
+  id
+  go version
+  go env GOTOOLCHAIN
+  node -v
+  npm -v
+  python3 --version
+  codex --version
+  betterleaks version
+  tmux -V
+  command -v less
+'</code></pre></div>
+<p>UID と GID は 10001、Go の出力は 1.27.4 と local が目安です。この確認では作業用のボリュームも GitHub トークンも使いません。</p>
+</section>
+<section id="sec-github">
+<h2 id="github">4. 起動前の GitHub 認証<a class="anchor" href="#github" aria-label="この見出しへのリンク">#</a></h2>
+<h3 id="pat">トークンの対象と期限を決める<a class="anchor" href="#pat" aria-label="この見出しへのリンク">#</a></h3>
+<p><a href="scripts/start.sh">start.sh</a> は初回起動時から <code>github_token</code> をマウントします。公開リポジトリの取得だけなら GitHub の認証は不要ですが、このスクリプトには Secret の登録が必要です。</p>
+<p>GitHub の <a href="https://github.com/settings/personal-access-tokens">Fine-grained personal access tokens</a> で有効期限を設定し、対象リポジトリを限定します。非公開リポジトリの取得には Contents の Read-only を選び、プッシュが必要な場合だけ Read and write にします。</p>
+<h3 id="secret-create">Podman に登録する<a class="anchor" href="#secret-create" aria-label="この見出しへのリンク">#</a></h3>
+<p>Secret はコンテナに渡す機密データです。既に同名の Secret がある場合は用途を確認し、別の環境のものを流用しないでください。次のコマンドを実行し、入力を求められたらトークンを貼り付けます。</p>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>bash -c '
+  set -eu
+  read -rs -p "GitHub token: " token
+  printf "\n"
+  test -n "$token" || { echo "Empty token" &gt;&amp;2; exit 1; }
+  printf "%s" "$token" | podman secret create github_token -
+'
+podman secret inspect github_token --format '{{.Spec.Name}}'</code></pre></div>
+<p>最後に <code>github_token</code> と表示されます。標準のファイル保存では暗号化を前提にできません。ホストのアカウントとバックアップも保護してください。</p>
+</section>
+<section id="sec-scripts">
+<h2 id="scripts">5. 初回起動と保存先<a class="anchor" href="#scripts" aria-label="この見出しへのリンク">#</a></h2>
+<h3 id="first-start">既存の環境を確認して起動する<a class="anchor" href="#first-start" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>podman ps -a --filter name=ai-linux
+podman volume ls</code></pre></div>
+<aside class="note warning"><strong>同じ名前の環境がある場合</strong><p>通常の起動では既存のコンテナを再利用します。別のディレクトリから起動しても共有先は変わりません。再作成すると実行中の処理が止まるので、先に作業を保存してください。</p></aside>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>./scripts/start.sh
+podman inspect ai-linux --format '{{range .Mounts}}{{println .Destination .RW}}{{end}}'
+./scripts/shell.sh</code></pre></div>
+<h3 id="volumes">コンテナを作り直しても残るデータ<a class="anchor" href="#volumes" aria-label="この見出しへのリンク">#</a></h3>
+<p>Podman が管理する永続領域をボリュームと呼びます。初回起動時にボリュームと共有ディレクトリを自動で作成します。上の検査では書き込み可能な場所に true が表示されます。</p>
+<div class="table-wrap"><table><thead><tr><th>保存先</th><th>コンテナ内</th><th>用途</th></tr></thead><tbody><tr><td>ai-workspace</td><td><code>/workspace</code></td><td>ソースコードと作業結果</td></tr><tr><td>ai-home</td><td><code>/var/lib/aiworker</code></td><td>認証情報、設定、履歴</td></tr><tr><td>exchange/inbox</td><td><code>/exchange/inbox</code></td><td>ホストから渡す資料（読み取り専用）</td></tr><tr><td>exchange/outbox</td><td><code>/exchange/outbox</code></td><td>ホストに返す成果物（読み書き可）</td></tr></tbody></table></div>
+<p>Secret は <code>/run/secrets/github_token</code> に置かれ、所有者だけが読めます（0400）。ボリュームを削除すると保存内容が失われます。特に ai-home のバックアップを Git や共有領域に置かないでください。</p>
+<h3 id="isolation-test">ユーザーと読み書きの権限を確認する<a class="anchor" href="#isolation-test" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">コンテナ · zsh</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>id
+pwd
+test -r /run/secrets/github_token &amp;&amp; echo "Secret OK"
+test ! -w /exchange/inbox &amp;&amp; test -w /exchange/outbox &amp;&amp; echo "Exchange OK"
+printf 'ready\n' &gt; /exchange/outbox/environment-check.txt</code></pre></div>
+<p>ユーザーが aiworker、作業場所が /workspace で、両方の OK が出ることを確認します。別のホスト端末から <code>exchange/outbox/environment-check.txt</code> を開くと ready と表示されます。</p>
+<h3 id="defaults">初期設定を変更する<a class="anchor" href="#defaults" aria-label="この見出しへのリンク">#</a></h3>
+<p><a href="scripts/entrypoint.sh">entrypoint.sh</a> は起動時に <code>~/.zshrc</code>、<code>~/.tmux.conf</code>、<code>~/.codex/config.toml</code> がなければ、イメージ内の設定を権限 600 でコピーします。既存ファイルやシンボリックリンクは上書きしません。</p>
+<p>zsh のプロンプトには Git の状態が表示されます。個人設定は <code>~/.zshrc.local</code> に書けます。tmux のプレフィックスは Ctrl+J です。Codex は作業完了時と承認要求時に端末のベルで通知します。</p>
+</section>
+<section id="sec-codex">
+<h2 id="codex">6. リポジトリと Codex<a class="anchor" href="#codex" aria-label="この見出しへのリンク">#</a></h2>
+<h3 id="git-helper">非公開リポジトリの認証を設定する<a class="anchor" href="#git-helper" aria-label="この見出しへのリンク">#</a></h3>
+<p>GitHub の HTTPS 認証が必要な場合だけ実行します。<code>YOUR_LOGIN</code> を GitHub のログイン名に置き換えます。Git は認証を求められたときに Secret から値を読み取ります。</p>
+<div class="code-block"><span class="code-lang">コンテナ · zsh</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>git config --global credential.https://github.com.username YOUR_LOGIN
+git config --global credential.https://github.com.helper \
+  '!f() { if [ "$1" = get ]; then printf "%s=%s\n\n" password "$(cat /run/secrets/github_token)"; fi; }; f'</code></pre></div>
+<p>この設定はコンテナ内の GitHub 全体に適用されます。トークンを URL に含めたり、<code>git credential fill</code> の出力を共有したりしないでください。</p>
+<h3 id="clone">作業するリポジトリを取得する<a class="anchor" href="#clone" aria-label="この見出しへのリンク">#</a></h3>
+<p><code>OWNER</code> と <code>REPO</code> を対象の所有者名とリポジトリ名に置き換えます。コミットする場合は <code>user.name</code> と <code>user.email</code> に公開してよい値を設定してください。</p>
+<div class="code-block"><span class="code-lang">コンテナ · zsh</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>cd /workspace
+git clone https://github.com/OWNER/REPO.git
+cd REPO
+git status</code></pre></div>
+<h3 id="device-login">Codex にログインする<a class="anchor" href="#device-login" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">コンテナ · zsh</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>codex login --device-auth</code></pre></div>
+<p>表示された認証ページをブラウザーで開き、デバイスコードを入力します。コードは他人に渡さないでください。ログインが完了したら状態を確認し、作業ディレクトリで起動します。</p>
+<div class="code-block"><span class="code-lang">コンテナ · zsh</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>codex login status
+codex</code></pre></div>
+<h3 id="yolo">Full Access を使う前に<a class="anchor" href="#yolo" aria-label="この見出しへのリンク">#</a></h3>
+<aside class="note warning"><strong>通常は codex で起動します</strong><p>コンテナ内での <code>codex --yolo</code> は Codex の承認とサンドボックスを無効にします。トークンの外部送信、リポジトリの書き換え、共有先の削除も起こり得ます。同梱の設定では有効にしていません。</p></aside>
+</section>
+<section id="sec-daily">
+<h2 id="daily">7. 日常の操作と更新<a class="anchor" href="#daily" aria-label="この見出しへのリンク">#</a></h2>
+<h3 id="routine">作業を再開する<a class="anchor" href="#routine" aria-label="この見出しへのリンク">#</a></h3>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>cd ~/work/ai-sandbox
+./scripts/start.sh
+./scripts/shell.sh</code></pre></div>
+<p>コンテナ内で <code>cd /workspace/REPO</code> を実行します。tmux を使う場合は <code>tmux new -As work</code> で開始し、Ctrl+J の後に d を押すとセッションを残して離れられます。シェルを抜けるには <code>exit</code> を使います。</p>
+<h3 id="exchange">資料や成果物を渡す<a class="anchor" href="#exchange" aria-label="この見出しへのリンク">#</a></h3>
+<p>ホストで <code>exchange/inbox/</code> に資料を入れ、Codex にコンテナ内のパスを伝えます。例えば次のように依頼します。</p>
+<div class="code-block"><span class="code-lang">Codex への依頼例</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>対象リポジトリの README と /exchange/inbox/request.md を読み、変更案を /exchange/outbox/plan.md に保存してください。認証情報や環境変数の値は含めないでください。</code></pre></div>
+<h3 id="rebuild">停止する・イメージを更新する<a class="anchor" href="#rebuild" aria-label="この見出しへのリンク">#</a></h3>
+<p>停止すると tmux を含むすべてのコンテナ内プロセスが終了します。作業を保存してからホストで実行してください。</p>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>./scripts/stop.sh</code></pre></div>
+<p>Containerfile や config を変更した場合は、次の手順で再ビルドし、コンテナを作り直します。永続領域の外で行った変更は失われます。ホームにある設定を更新するには、<code>/usr/local/share/ai-linux/</code> の新しい設定と比較して必要な変更を手動で反映します。</p>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>./scripts/build.sh &amp;&amp; ./scripts/start.sh --recreate</code></pre></div>
+<h3 id="rotate">トークンを更新する<a class="anchor" href="#rotate" aria-label="この見出しへのリンク">#</a></h3>
+<p>ホストで <code>podman secret create --help</code> を確認します。<code>--replace</code> が使える場合は<a href="#secret-create">登録手順</a>の create の直後に追加して新しい値を登録し、<code>./scripts/start.sh --recreate</code> を実行します。</p>
+<p>非対応の場合は作業を保存し、<code>./scripts/stop.sh</code>、<code>podman rm ai-linux</code> の順に実行します。他のコンテナが使っていないことを確認して <code>podman secret rm github_token</code> で古い Secret を削除し、再登録して起動します。非公開リポジトリで <code>git ls-remote origin HEAD</code> を確認後、古いトークンを GitHub で失効させます。漏えいの疑いがあれば直ちに失効させてください。</p>
+</section>
+<section id="sec-troubleshoot">
+<h2 id="troubleshoot">8. 困ったときは<a class="anchor" href="#troubleshoot" aria-label="この見出しへのリンク">#</a></h2>
+<h3 id="faq">起動できない・設定が変わらない<a class="anchor" href="#faq" aria-label="この見出しへのリンク">#</a></h3>
+<ul><li>Secret が見つからないときは、起動するユーザーで <code>podman secret ls</code> を確認します。sudo で登録すると別の保管場所に入ります。</li><li>起動直後に終了する場合は <code>podman logs ai-linux</code> を手元で確認します。ログをそのまま公開しないでください。</li><li>ツールが古い場合は<a href="#image-test">イメージ単体の確認</a>を行い、コンテナを再作成したか確認します。既存の設定ファイルは再作成後も残ります。</li></ul>
+<h3 id="clipboard">Windows にコピーできない<a class="anchor" href="#clipboard" aria-label="この見出しへのリンク">#</a></h3>
+<p>ホストの tmux を使っている場合は、ホスト側で次の設定を確認します。コンテナの tmux にはすでに <code>set-clipboard on</code> を設定しています。</p>
+<div class="code-block"><span class="code-lang">ホスト · WSL</span><button type="button" class="copy" aria-label="コードをコピー">コピー</button><pre><code>tmux show -s set-clipboard
+tmux info | grep 'Ms:'</code></pre></div>
+<p>端末が OSC 52 に対応していれば、ホストの tmux で <code>tmux set -s set-clipboard on</code> を試せます。アプリからクリップボードを書き換えられるため、貼り付け前に内容を確認してください。</p>
+<h3 id="references">公式資料と問い合わせ先<a class="anchor" href="#references" aria-label="この見出しへのリンク">#</a></h3>
+<ul><li><a href="https://docs.podman.io/en/latest/markdown/podman-run.1.html">Podman の起動オプション</a></li><li><a href="https://docs.podman.io/en/latest/markdown/podman-secret-create.1.html">Podman Secret の作成</a></li><li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">GitHub の個人用アクセストークン</a></li><li><a href="https://developers.openai.com/codex/auth/">Codex の認証</a></li><li><a href="https://github.com/tmux/tmux/wiki/Clipboard">tmux のクリップボード設定</a></li><li><a href="https://github.com/kame-lab/ai-sandbox/issues">ai-sandbox の Issues（機密情報は投稿しないでください）</a></li></ul></section>
+</main></div>
+<dialog id="search-dialog" aria-label="このHTML内を検索"><div class="search-head"><input id="search-input" type="search" aria-label="検索語" placeholder="この手順書内を検索…"><button type="button" id="search-close" class="search-close" aria-label="閉じる">×</button></div><p class="search-description">このHTMLファイル内の見出しと本文を検索します。</p><div id="search-results" class="search-results" aria-live="polite"></div></dialog>
+<script>
+(() => {
+ const $=s=>document.querySelector(s);
+ const $$=s=>Array.from(document.querySelectorAll(s));
+ const left=$('#left-toggle'), right=$('#right-toggle'), present=$('#present-toggle'), theme=$('#theme-toggle');
+ const body=document.body; let previous=[false,false];
+ function sync(){const l=body.classList.contains('no-left'), r=body.classList.contains('no-right');
+  left.setAttribute('aria-pressed',String(!l)); right.setAttribute('aria-pressed',String(!r));
+  left.setAttribute('aria-expanded',String(!l));right.setAttribute('aria-expanded',String(!r));
+  present.setAttribute('aria-pressed',String(l&&r));present.title=l&&r?'発表モードを解除':'発表モード';
+ }
+ function toggle(side){body.classList.toggle('no-'+side);if(matchMedia('(max-width:900px)').matches&&!body.classList.contains('no-'+side)){body.classList.add(side==='left'?'no-right':'no-left')}sync()}
+ left.addEventListener('click',()=>toggle('left'));right.addEventListener('click',()=>toggle('right'));
+ present.addEventListener('click',()=>{
+  if(body.classList.contains('no-left')&&body.classList.contains('no-right')){
+   body.classList.toggle('no-left',previous[0]);body.classList.toggle('no-right',previous[1]);
+  }else{previous=[body.classList.contains('no-left'),body.classList.contains('no-right')];body.classList.add('no-left','no-right')}
+  sync()
+ });
+ if(matchMedia('(max-width:900px)').matches){body.classList.add('no-left','no-right');previous=[false,true]}
+ sync();
+ let saved=null;try{saved=localStorage.getItem('ai-linux-guide-theme')}catch(e){}
+ const dark=saved==='dark'||(!saved&&matchMedia('(prefers-color-scheme: dark)').matches);
+ function setTheme(d){document.documentElement.classList.toggle('dark',d);theme.setAttribute('aria-pressed',String(d));theme.title=d?'ライトテーマへ':'ダークテーマへ'}
+ setTheme(dark);theme.addEventListener('click',()=>{const d=!document.documentElement.classList.contains('dark');setTheme(d);try{localStorage.setItem('ai-linux-guide-theme',d?'dark':'light')}catch(e){}});
+ $('#print').addEventListener('click',()=>window.print());
+ const chapters=$$('main section'); const headings=$$('main h2, main h3');const nav=$('#outline'); let currentChapter=null, currentHeading=null;
+ function title(h){return h?.childNodes[0]?.textContent.trim()||''}
+ function updateOutline(ch){
+  if(ch===currentChapter)return;currentChapter=ch;nav.replaceChildren();
+  for(const h of ch.querySelectorAll('h2,h3')){const a=document.createElement('a');a.href='#'+h.id;a.textContent=title(h);a.dataset.heading=h.id;nav.append(a)}
+ }
+ function refresh(){
+  let active=chapters[0], hh=headings[0];
+  for(const s of chapters){if(s.getBoundingClientRect().top<=110)active=s;else break}
+  for(const h of headings){if(h.getBoundingClientRect().top<=115)hh=h;else break}
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-5){active=chapters.at(-1);hh=headings.at(-1)}
+  updateOutline(active);
+  for(const a of $$('#chapters a')){const x=a.hash==='#'+active.querySelector('h2').id;a.classList.toggle('active',x);if(x)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+  for(const a of nav.querySelectorAll('a')){const x=a.dataset.heading===hh.id;a.classList.toggle('active',x);if(x)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+ }
+ let pending=false;function queue(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;refresh()})}}
+ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('hashchange',queue);refresh();
+ for(const side of ['#chapters','#outline'])$(side).addEventListener('click',e=>{if(e.target.closest('a')&&matchMedia('(max-width:900px)').matches){body.classList.add(side==='#chapters'?'no-left':'no-right');sync()}});
+ $$('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const data=b.parentElement.querySelector('code').textContent;
+  try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(data);else throw 0;b.textContent='コピー済み'}
+  catch(e){const t=document.createElement('textarea');t.value=data;t.style.position='fixed';t.style.opacity='0';body.append(t);t.select();const ok=document.execCommand('copy');t.remove();b.textContent=ok?'コピー済み':'コピー不可'}
+  setTimeout(()=>b.textContent='コピー',1400)
+ }));
+ const dialog=$('#search-dialog'),input=$('#search-input'),results=$('#search-results');
+ const entries=headings.map(h=>{
+  let s=title(h)+' ';let n=h.nextElementSibling;
+  while(n&&!/^H[23]$/.test(n.tagName)){s+=(n.innerText||n.textContent).replace(/\n+/g,' ')+' ';n=n.nextElementSibling}
+  return {id:h.id,title:title(h),text:s}
+ });
+ function render(){
+  results.replaceChildren();const q=input.value.trim().toLocaleLowerCase();
+  if(!q){const p=document.createElement('p');p.className='search-empty';p.textContent='例: Go、Token、クリップボード、再作成';results.append(p);return}
+  const terms=q.split(/\s+/), found=entries.filter(x=>terms.every(t=>x.text.toLocaleLowerCase().includes(t)));
+  if(!found.length){const p=document.createElement('p');p.className='search-empty';p.textContent='一致する見出しはありません。';results.append(p);return}
+  for(const x of found){const a=document.createElement('a');a.href='#'+x.id;a.className='result';a.textContent=x.title;const snippet=document.createElement('small');let from=Math.max(0,x.text.toLocaleLowerCase().indexOf(terms[0])-18);snippet.textContent=(from?'…':'')+x.text.slice(from,from+135)+(x.text.length>from+135?'…':'');a.append(snippet);a.addEventListener('click',()=>dialog.close());results.append(a)}
+ }
+ function openSearch(){if(!dialog.open){dialog.showModal();input.focus();render()}}
+ $('#search-open').addEventListener('click',openSearch);$('#search-close').addEventListener('click',()=>dialog.close());input.addEventListener('input',render);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){const first=results.querySelector('a');if(first){e.preventDefault();first.focus()}}else if(e.key==='Enter'){const first=results.querySelector('a');if(first){e.preventDefault();first.click()}}});
+ results.addEventListener('keydown',e=>{const a=e.target.closest('a');if(!a)return;if(e.key==='ArrowDown'){e.preventDefault();a.nextElementSibling?.focus()}if(e.key==='ArrowUp'){e.preventDefault();(a.previousElementSibling||input).focus()}});
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
+})();
+</script></body></html>

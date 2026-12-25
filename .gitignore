@@ -1,0 +1,11 @@
+# Exchange files
+/exchange/
+
+# Local environment and credentials
+/.env
+/.env.*
+!/.env.example
+/secrets/
+
+# Local backups
+/backups/

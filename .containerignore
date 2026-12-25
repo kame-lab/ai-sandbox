@@ -1,0 +1,10 @@
+**
+!Containerfile
+!config/
+config/*
+!config/.zshrc
+!config/.tmux.conf
+!config/codex.toml
+!scripts/
+scripts/*
+!scripts/entrypoint.sh
