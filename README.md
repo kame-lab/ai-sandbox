@@ -1,32 +1,32 @@
 # ai-sandbox
 
-WSL 2 上の Ubuntu で、Rootless Podman を使って Codex CLI 用の開発環境を作ります。コンテナ内では一般ユーザーの `ai-sandbox` として作業します。
+WSL 2 上の Ubuntu で、ホストのホームや SSH 鍵を直接共有せずに Codex CLI を使うための開発環境です。Rootless Podman でコンテナを動かし、作業対象のコードは専用のボリュームに保存します。ホストとの資料や成果物の受け渡しには `exchange/` を使います。
 
-## 初回セットアップ
+## 利用前に確認すること
 
-旧版を使用中の場合は、別のディレクトリにクローンしてください。新版は専用のコンテナ、ボリューム、Secret を使います。以前の作業ファイルや認証情報は自動で移行されません。
+- 手順書は Ubuntu 24.04 を想定しています。Ubuntu にパッケージを導入できる権限と、Codex にログインできるアカウントが必要です。
+- 公開リポジトリだけを扱う場合も、初回起動には GitHub トークンを Podman Secret に登録する必要があります。対象リポジトリ、権限、有効期限を限定してください。
+- **コンテナから外部に通信できます。** コンテナ内のプログラムは GitHub トークンや Codex の認証情報を読めます。信頼できるコードだけを実行し、共有フォルダーに秘密情報を置かないでください。
+
+旧版を使用中の場合は別のディレクトリに取得してください。以前のコード、設定、認証情報は自動で移行されません。同じ Podman ユーザーで同名のコンテナやボリュームがある場合、取得先を変えても再利用されます。
+
+## 始め方
+
+WSL の Ubuntu で Git を使って取得します。取得済みの場合は、そのディレクトリで手順書を開いてください。
 
 ```sh
-git clone https://github.com/kame-lab/ai-sandbox.git
+mkdir -p ~/work && cd ~/work &&
+git clone https://github.com/kame-lab/ai-sandbox.git &&
 cd ai-sandbox
 ```
 
-[構築・運用手順書](docs/ai-sandbox-setup-guide.html) を手元のブラウザーで開いてください。WSL ではリポジトリのディレクトリで `explorer.exe docs` を実行し、HTML ファイルをダブルクリックすると開けます。
+`explorer.exe docs` を実行し、[ai-sandbox-setup-guide.html](docs/ai-sandbox-setup-guide.html) をダブルクリックします。手順書はブラウザーだけで読めます。
 
-1. Ubuntu に Podman と catatonit を導入し、一般ユーザーで `./scripts/build.sh` を実行します。
-2. 手順書の第 4 章に従い、権限と期限を限定した GitHub トークンを Podman Secret の `ai-sandbox-github-token` に登録します。初回起動に必要です。
-3. `./scripts/start.sh` で起動し、`./scripts/shell.sh` で入ります。
-4. コンテナ内の `/workspace` に作業対象をクローンします。対象ディレクトリで `codex login --device-auth` を実行し、認証後に `codex` を起動します。
+## 手順書の読み方
 
-## 保存先と注意点
-
-- コンテナ名は `ai-sandbox` です。既存の同名コンテナとボリュームを再利用するため、起動前に用途を確認してください。
-- ソースコードは `ai-sandbox-workspace`、認証情報や設定は `ai-sandbox-home` に残ります。ホストからの資料は `exchange/inbox/`、成果物は `exchange/outbox/` に置きます。
-- コンテナ内からネットワークに接続でき、プログラムはトークンも読めます。信頼できるコードだけを扱い、認証情報やログを公開しないでください。
-- 作業を保存してシェルを抜けたら、ホストで `./scripts/stop.sh` を実行します。イメージを更新したときは `./scripts/build.sh && ./scripts/start.sh --recreate` でコンテナを作り直します。
-
-## コンテナを作り直した後の確認
-
-起動時に、リンク先が消えた Codex のソケットを `.stale` 付きの名前に移します。コンテナ内で `codex` を起動し、会話できることを確認してください。起動に失敗したら、[Codex の復旧手順](docs/ai-sandbox-setup-guide.html#daemon)を参照してください。
-
-初期設定とソケットの処理は、ホストで `bash tests/entrypoint.sh` を実行すると一時ディレクトリで検証できます。
+| やりたいこと | 開く章 |
+| --- | --- |
+| 初めて環境を構築し、Codex に依頼する | [第1章から第6章](docs/ai-sandbox-setup-guide.html#overview)（第3章の取得は省略） |
+| 作業を再開する、資料を渡す、停止する | [第7章 日常の使い方](docs/ai-sandbox-setup-guide.html#daily) |
+| イメージや GitHub トークンを更新する | [第8章 更新とメンテナンス](docs/ai-sandbox-setup-guide.html#maintenance) |
+| 起動や認証の問題を解決する | [第9章 困ったとき](docs/ai-sandbox-setup-guide.html#troubleshoot) |
