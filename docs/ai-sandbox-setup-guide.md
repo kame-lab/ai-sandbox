@@ -216,8 +216,11 @@ podman volume ls
 | --- | --- | --- |
 | `ai-sandbox-workspace` | `/workspace` | コードと作業結果（読み書き可） |
 | `ai-sandbox-home` | `/var/lib/ai-sandbox` | 認証情報、設定、履歴（読み書き可） |
-| `exchange/inbox/` | `/exchange/inbox` | ホストから渡す資料（読み取り専用） |
-| `exchange/outbox/` | `/exchange/outbox` | ホストに返す成果物（読み書き可） |
+| `exchange/` | `/exchange` | 資料や成果物の受け渡し（読み書き可） |
+
+起動時に `exchange/inbox/`（資料）と `exchange/outbox/`（成果物）を作成します。コンテナからは、追加したディレクトリも含めて `exchange/` 全体を変更・削除できます。原本は共有先の外に保管してください。
+
+以前の設定で作成したコンテナは、作業を保存してから同じ取得先で[再作成](#rebuild)してください。既存の資料や成果物を移動する必要はありません。
 
 <a id="start"></a>
 
@@ -241,7 +244,7 @@ podman volume ls
 id -un
 pwd
 test -r /run/secrets/ai-sandbox-github-token && echo "Secret OK"
-test ! -w /exchange/inbox && test -w /exchange/outbox && echo "Exchange OK"
+test -w /exchange && test -w /exchange/inbox && test -w /exchange/outbox && echo "Exchange OK"
 ```
 
 `ai-sandbox`、`/workspace`、`Secret OK`、`Exchange OK` の順に表示されたら準備完了です。どちらかの OK が出なければ、[Secret](#faq) または [共有先](#exchange-error)を確認してください。
@@ -315,6 +318,7 @@ codex login status && codex
 ```bash
 (
   set -C
+  test ! -L exchange/inbox/request.md &&
   test ! -e exchange/outbox/plan.md &&
   test ! -L exchange/outbox/plan.md &&
   printf '%s\n' '初めて参加する人向けに、最初に読むファイルを1つ選んでください。' > exchange/inbox/request.md
@@ -532,7 +536,7 @@ pwd
 podman inspect ai-sandbox --format '{{range .Mounts}}{{println .Source .Destination .RW}}{{end}}'
 ```
 
-`/exchange/inbox` は `false`、`/exchange/outbox` は `true` が期待値です。対応するホスト側のパスが現在のディレクトリと違えば、元の場所を確認します。共有先を変更する場合は、元の成果物を保存してから、新しい場所で[再作成](#rebuild)してください。
+共有先は `/exchange` の1行で、末尾が `true` なら読み書きできます。対応するホスト側のパスが現在のディレクトリと違えば、元の場所を確認します。共有先を変更する場合は、元の成果物を保存してから、新しい場所で[再作成](#rebuild)してください。
 
 パスと権限が合っていれば、Codex の応答で出力先や書き込みの承認状況を確認します。[権限の確認](#isolation-test)と[受け渡し](#first-task)をやり直してください。
 

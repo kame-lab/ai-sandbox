@@ -50,7 +50,7 @@ RUN set -eu; \
 # Development user
 RUN groupadd -g 10001 ai-sandbox && \
     useradd -m -d /var/lib/ai-sandbox -u 10001 -g 10001 -s /usr/bin/zsh ai-sandbox && \
-    mkdir -p /workspace /exchange/inbox /exchange/outbox && \
+    mkdir -p /workspace /exchange && \
     chown -R ai-sandbox:ai-sandbox /workspace /exchange
 
 ENV HOME=/var/lib/ai-sandbox

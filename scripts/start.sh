@@ -37,7 +37,6 @@ podman run -dit \
     --secret=ai-sandbox-github-token,type=mount,uid=10001,gid=10001,mode=0400 \
     -v ai-sandbox-workspace:/workspace:U \
     -v ai-sandbox-home:/var/lib/ai-sandbox:U \
-    -v "$PWD/exchange/inbox:/exchange/inbox:ro" \
-    -v "$PWD/exchange/outbox:/exchange/outbox:rw" \
+    -v "$PWD/exchange:/exchange:rw" \
     "$IMAGE" \
     sleep infinity
