@@ -359,7 +359,7 @@ codex login status && codex
 cd /workspace/REPO && codex
 ```
 
-tmux を使う場合は、Codex を起動する前に `tmux new -As work` でセッションを開始または再開します。Ctrl+J の後に d を押すとセッションを残して離れられます。
+tmux を使う場合は、Codex を起動する前に `tmux new -As work` でセッションを開始または再開します。Ctrl+G の後に d を押すとセッションを残して離れられます。
 
 <a id="exchange"></a>
 
@@ -390,7 +390,7 @@ tmux を使う場合は、Codex を起動する前に `tmux new -As work` でセ
 初回起動時に `~/.zshrc`、`~/.tmux.conf`、`~/.codex/config.toml` が用意されます。既存のファイルやシンボリックリンクは上書きされません。
 
 - zsh のプロンプトには Git の状態が表示されます。個人設定は `~/.zshrc.local` に書き、新しいシェルを開いて確認します。
-- tmux のプレフィックスキーは Ctrl+J です。変更する場合は `~/.tmux.conf` を編集します。
+- tmux のプレフィックスキーは Ctrl+G です。変更する場合は `~/.tmux.conf` を編集します。
 - Codex は作業完了時と承認要求時に端末のベルで通知します。通知の設定は `~/.codex/config.toml` にあります。
 
 <a id="yolo"></a>
