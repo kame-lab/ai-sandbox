@@ -1,5 +1,19 @@
 FROM docker.io/library/node:24-bookworm AS nodejs
 
+# Git 2.54+ can register pre-commit alongside repository-managed hooks.
+FROM docker.io/library/ubuntu:24.04 AS git-build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential ca-certificates curl libcurl4-openssl-dev libexpat1-dev zlib1g-dev xz-utils
+RUN apt-get install -y --no-install-recommends libssl-dev
+WORKDIR /src
+RUN set -eu; \
+    curl -fsSL https://www.kernel.org/pub/software/scm/git/git-2.55.1.tar.xz -o git.tar.xz; \
+    echo '7bc345dba23c9089fa71bcf4e793d13d204fdc99b96abc118b3a29c18159eb16  git.tar.xz' | sha256sum -c -; \
+    tar -xf git.tar.xz --strip-components=1; \
+    make -j6 NO_RUST=YesPlease prefix=/usr sysconfdir=/etc NO_TCLTK=YesPlease NO_GETTEXT=YesPlease \
+        CFLAGS="-O2" DESTDIR=/out install; \
+    install -Dm644 contrib/completion/git-prompt.sh /out/usr/lib/git-core/git-sh-prompt
+
 FROM docker.io/library/ubuntu:24.04
 
 ENV LANG=C.UTF-8
@@ -9,7 +23,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
-        git \
+        libcurl4t64 libexpat1 perl \
         neovim \
         zsh \
         tmux \
@@ -23,6 +37,10 @@ RUN apt-get update && \
         jq \
         less \
     && rm -rf /var/lib/apt/lists/*
+
+COPY --from=git-build /out/ /
+COPY scripts/disk-check.py config/disk-check.conf.example /usr/local/share/ai-sandbox/
+COPY config/gitconfig /etc/gitconfig
 
 # Node.js / npm
 COPY --from=nodejs /usr/local/bin/node /usr/local/bin/node

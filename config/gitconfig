@@ -1,0 +1,3 @@
+[hook "ai-sandbox-disk"]
+    event = pre-commit
+    command = "conf=\"$(git rev-parse --git-common-dir)/disk-check.conf\"; test ! -f \"$conf\" || python3 -I /usr/local/share/ai-sandbox/disk-check.py \"$conf\" || :"

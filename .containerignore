@@ -8,3 +8,6 @@ config/*
 !scripts/
 scripts/*
 !scripts/entrypoint.sh
+!config/disk-check.conf.example
+!scripts/disk-check.py
+!config/gitconfig
