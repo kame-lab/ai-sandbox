@@ -1,9 +1,7 @@
 # Directory                         Limit(GB)
-/tmp                                5
+/tmp                                 5
 /workspace/tsumiki/runtime/target    8
 /workspace/tsumiki/dist              3
-/exchange/outbox                    5
+/exchange/outbox                     5
 /var/lib/ai-sandbox/.cargo           3
 /var/lib/ai-sandbox/.cache           5
-# CARGO_HOME in the current image
-/opt/cargo                          3
